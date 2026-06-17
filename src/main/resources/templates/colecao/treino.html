@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Level | Coleção Treino</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="colecao-page">
+
+    <div th:replace="fragmentos/fragmentos :: cabecalho"></div>
+
+    <!-- ══════════════════════════
+         HERO
+         ══════════════════════════ -->
+    <section class="colecao-hero colecao-hero-treino">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="colecao-hero-content">
+                <span class="colecao-hero-label label-treino">Coleção 2026</span>
+                <h1 class="colecao-hero-title">TREINO</h1>
+                <p class="colecao-hero-sub">
+                    Equipamentos e vestuário para quem leva o treino a sério. Da academia ao funcional, temos o que você precisa.
+                </p>
+                <div class="colecao-hero-stats">
+                    <div>
+                        <span class="colecao-stat-val">32</span>
+                        <span class="colecao-stat-lbl">Produtos</span>
+                    </div>
+                    <div>
+                        <span class="colecao-stat-val">4</span>
+                        <span class="colecao-stat-lbl">Categorias</span>
+                    </div>
+                    <div>
+                        <span class="colecao-stat-val">Frete</span>
+                        <span class="colecao-stat-lbl">Grátis acima R$ 299</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════
+         FILTER BAR
+         ══════════════════════════ -->
+    <div class="filter-bar">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="filter-bar-inner">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterProducts('todos', this)">Todos</button>
+                    <button class="filter-tab" onclick="filterProducts('calcado', this)">Calçados</button>
+                    <button class="filter-tab" onclick="filterProducts('vestuario', this)">Vestuário</button>
+                    <button class="filter-tab" onclick="filterProducts('equipamento', this)">Equipamentos</button>
+                    <button class="filter-tab" onclick="filterProducts('acessorio', this)">Acessórios</button>
+                </div>
+                <div class="filter-sort">
+                    <i class="bi bi-funnel"></i>
+                    <select id="sortSelect" onchange="sortProducts(this.value)">
+                        <option value="featured">Destaques</option>
+                        <option value="price-asc">Menor preço</option>
+                        <option value="price-desc">Maior preço</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════
+         PRODUCTS GRID
+         ══════════════════════════ -->
+    <section class="products-section">
+        <div class="container-fluid px-4 px-lg-5">
+
+            <div class="colecao-breadcrumb mb-4">
+                <a th:href="@{/}">Início</a>
+                <span class="sep">/</span>
+                <a href="#">Produtos</a>
+                <span class="sep">/</span>
+                <span class="current">Treino</span>
+            </div>
+
+            <div class="row g-4" id="productsGrid">
+
+                <!-- 1 — Tênis Training Pro -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="calcado" data-price="399.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-best">Best Seller</span>
+                        <div class="product-visual vis-tre-1">
+                            <i class="bi bi-lightning-charge-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Calçados</span>
+                            <div class="product-name">Tênis Training Pro</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(319)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                                <div class="color-dot" style="background:#1d3557;"></div>
+                            </div>
+                            <p class="product-desc">Solado flat para estabilidade máxima no levantamento. Câmara de amortecimento lateral para exercícios de alta intensidade.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="product-price-old">R$ 499,90</span>
+                                    <div class="product-price">R$ 399,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2 — Legging High Performance -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="vestuario" data-price="179.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-new">Novo</span>
+                        <div class="product-visual vis-tre-2">
+                            <i class="bi bi-person-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Vestuário</span>
+                            <div class="product-name">Legging High Performance</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(204)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#7b2d8b;"></div>
+                                <div class="color-dot" style="background:#1d3557;"></div>
+                            </div>
+                            <p class="product-desc">Compressão grau 2, tecido opaco 4-way stretch com cintura alta. Bolso oculto e tiras refletivas laterais.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 179,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 — Camiseta Regata Muscle -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="vestuario" data-price="89.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-sale">-15%</span>
+                        <div class="product-visual vis-tre-3">
+                            <i class="bi bi-file-person-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Vestuário</span>
+                            <div class="product-name">Camiseta Regata Muscle</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★☆</span>
+                                <span class="count">(156)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#fff; border-color:rgba(255,255,255,0.4);"></div>
+                                <div class="color-dot" style="background:#2d6a4f;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                            </div>
+                            <p class="product-desc">Corte muscle fit, tecido modal ultra-macio com tecnologia anti-odor e secagem rápida. Para treino e lifestyle.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="product-price-old">R$ 104,90</span>
+                                    <div class="product-price">R$ 89,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 — Kit Faixas de Resistência -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="equipamento" data-price="89.90">
+                    <div class="product-card w-100">
+                        <div class="product-visual vis-tre-4">
+                            <i class="bi bi-circle product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Equipamentos</span>
+                            <div class="product-name">Kit Faixas de Resistência</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(487)</span>
+                            </div>
+                            <p class="product-desc">5 faixas com tensões de 5kg a 40kg. Látex natural premium com alças ergonômicas. Inclui bolsa de transporte e guia de exercícios.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 89,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 — Luvas de Treino Pro -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="acessorio" data-price="69.90">
+                    <div class="product-card w-100">
+                        <div class="product-visual vis-tre-5">
+                            <i class="bi bi-hand-thumbs-up-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Acessórios</span>
+                            <div class="product-name">Luvas de Treino Pro</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★☆</span>
+                                <span class="count">(98)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                            </div>
+                            <p class="product-desc">Palmilha em couro sintético anti-derrapante, suporte de pulso ajustável. Proteção sem perda de sensibilidade na barra.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 69,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6 — Mochila Sport Level 30L -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="acessorio" data-price="199.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-new">Novo</span>
+                        <div class="product-visual vis-tre-6">
+                            <i class="bi bi-bag-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Acessórios</span>
+                            <div class="product-name">Mochila Sport Level 30L</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(67)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#1d3557;"></div>
+                            </div>
+                            <p class="product-desc">30 litros com compartimento para tênis isolado, porta USB lateral, alças ergonômicas e impermeável. Ideal para academia e viagens curtas.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 199,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7 — Cinto de Musculação -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="equipamento" data-price="119.90">
+                    <div class="product-card w-100">
+                        <div class="product-visual vis-tre-7">
+                            <i class="bi bi-shield-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Equipamentos</span>
+                            <div class="product-name">Cinto de Musculação 4"</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(213)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#1a1a1a;"></div>
+                                <div class="color-dot" style="background:#6b4226;"></div>
+                            </div>
+                            <p class="product-desc">Couro genuíno de alta espessura (4mm), fivela de aço inox dupla e costura reforçada. Para agachamento, levantamento terra e press.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 119,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8 — Toalha Microfibra Sport -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="acessorio" data-price="49.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-sale">-25%</span>
+                        <div class="product-visual vis-tre-8">
+                            <i class="bi bi-moisture product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Acessórios</span>
+                            <div class="product-name">Toalha Microfibra Sport</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★☆</span>
+                                <span class="count">(322)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#1d3557;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                                <div class="color-dot" style="background:#2d6a4f;"></div>
+                                <div class="color-dot" style="background:#000;"></div>
+                            </div>
+                            <p class="product-desc">Absorção 5x superior ao algodão, secagem ultra-rápida, tamanho 80×160cm. Leve 300g e compacta para qualquer bolsa.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="product-price-old">R$ 66,90</span>
+                                    <div class="product-price">R$ 49,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /row -->
+        </div>
+    </section>
+
+    <!-- ══════════════════════════
+         UPSELL STRIP
+         ══════════════════════════ -->
+    <div class="upsell-strip">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="upsell-title">Explorar outras coleções</div>
+            <div class="d-flex flex-wrap gap-3">
+                <a th:href="@{/colecao/corrida}" class="upsell-link">
+                    <i class="bi bi-person-walking upsell-link-icon"></i> Corrida
+                </a>
+                <a th:href="@{/colecao/eventos}" class="upsell-link">
+                    <i class="bi bi-flag-fill upsell-link-icon"></i> Eventos
+                </a>
+                <a th:href="@{/eventos}" class="upsell-link">
+                    <i class="bi bi-calendar-event-fill upsell-link-icon"></i> Ver Eventos Esportivos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragmentos/fragmentos :: rodape"></div>
+
+    <script src="/webjars/jquery/3.6.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/js/bootstrap.min.js"></script>
+    <script>
+        function filterProducts(cat, btn) {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('#productsGrid > div[data-cat]').forEach(card => {
+                card.style.display = (cat === 'todos' || card.dataset.cat === cat) ? '' : 'none';
+            });
+        }
+
+        function sortProducts(val) {
+            const grid = document.getElementById('productsGrid');
+            const cards = [...grid.querySelectorAll('div[data-cat]')];
+            cards.sort((a, b) => {
+                const pa = parseFloat(a.dataset.price);
+                const pb = parseFloat(b.dataset.price);
+                if (val === 'price-asc')  return pa - pb;
+                if (val === 'price-desc') return pb - pa;
+                return 0;
+            });
+            cards.forEach(c => grid.appendChild(c));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Level | Eventos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div th:replace="fragmentos/fragmentos :: cabecalho"></div>
+
+    <div class="dashboard-wrap">
+
+        <!-- Dashboard header -->
+        <div class="dashboard-hero">
+            <div class="container-fluid px-4 px-lg-5">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div>
+                        <span class="section-eyebrow">Agenda</span>
+                        <h1 class="dashboard-title">PRÓXIMOS EVENTOS</h1>
+                        <p class="dashboard-subtitle">Inscreva-se, pague com Mercado Pago e viva a experiência.</p>
+                    </div>
+                    <div th:if="${usuario != null and usuario.role == 'ADMIN'}" class="d-flex align-items-center pt-2">
+                        <a th:href="@{/inserirEventos}" class="btn-add-event">
+                            <i class="bi bi-plus-lg"></i> Criar Evento
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events grid -->
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="row g-4">
+
+                <div class="col-md-6 col-xl-4 d-flex" th:each="evento : ${eventos}">
+                    <div class="event-card-sport w-100">
+
+                        <!-- Event image -->
+                        <img th:if="${evento.imagem != null}"
+                             th:src="@{'/uploads/eventos/' + ${evento.imagem}}"
+                             class="card-img-top" alt="Imagem do evento">
+
+                        <div th:if="${evento.imagem == null}" class="event-img-placeholder">
+                            <i class="bi bi-image"></i>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="event-card-body">
+                            <h4 class="event-card-title" th:text="${evento.nome}">Nome do Evento</h4>
+                            <p class="event-card-meta">
+                                <i class="bi bi-geo-alt"></i>
+                                <span th:text="${evento.local}">Local</span>
+                            </p>
+                            <p class="event-card-meta">
+                                <i class="bi bi-calendar3"></i>
+                                <span th:text="${#dates.format(evento.data, 'dd/MM/yyyy')}">Data</span>
+                            </p>
+                            <p class="event-card-desc" th:text="${evento.descricao}">Descrição do evento.</p>
+                        </div>
+
+                        <!-- Admin footer -->
+                        <div class="event-card-footer"
+                             th:if="${usuario != null and usuario.role == 'ADMIN'}">
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <a th:href="@{/editarEvento/{id}(id=${evento.id})}" class="btn-event-edit">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                                <a th:href="@{/excluirEvento/{id}(id=${evento.id})}" class="btn-event-delete">
+                                    <i class="bi bi-trash"></i> Excluir
+                                </a>
+                                <a th:href="@{/participantesEvento/{id}(id=${evento.id})}" class="btn-event-people">
+                                    <i class="bi bi-people"></i> Participantes
+                                </a>
+                                <!-- Trocar foto -->
+                                <form th:action="@{/trocarFotoEvento/{id}(id=${evento.id})}"
+                                      method="post" enctype="multipart/form-data"
+                                      style="display:inline;">
+                                    <label class="btn-event-edit mb-0" style="cursor:pointer;">
+                                        <i class="bi bi-camera"></i> Foto
+                                        <input type="file" name="file" accept="image/*"
+                                               style="display:none;"
+                                               onchange="this.closest('form').submit();">
+                                    </label>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- User footer -->
+                        <div class="event-card-footer"
+                             th:if="${usuario != null and usuario.role == 'USER'}">
+                            <a th:if="${!eventosInscritosIds.contains(evento.id)}"
+                               th:href="@{/inscrever/{id}(id=${evento.id})}"
+                               class="btn-mercado-pago">
+                                <i class="bi bi-credit-card"></i> Pagar Inscrição
+                            </a>
+                            <button th:if="${eventosInscritosIds.contains(evento.id)}"
+                                    class="btn-mercado-pago"
+                                    style="background:#1a6b35; cursor:default;" disabled>
+                                <i class="bi bi-check-circle"></i> Inscrito!
+                            </button>
+                        </div>
+
+                        <!-- Not logged in footer -->
+                        <div class="event-card-footer" th:if="${usuario == null}">
+                            <a th:href="@{/login}" class="btn-mercado-pago" style="background:#333; border:1px solid rgba(255,255,255,0.15);">
+                                <i class="bi bi-lock"></i> Faça login para se inscrever
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div class="col-12 py-5 text-center" th:if="${#lists.isEmpty(eventos)}">
+                    <i class="bi bi-calendar-x" style="font-size:3rem; color:rgba(255,255,255,0.2);"></i>
+                    <p style="color:rgba(255,255,255,0.4); margin-top:16px; font-size:0.95rem;">
+                        Nenhum evento cadastrado no momento. Volte em breve!
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div th:replace="fragmentos/fragmentos :: rodape"></div>
+
+    <script src="/webjars/jquery/3.6.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Level | Entrar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-logo">SPORT<span>LEVEL</span></div>
+        <p class="auth-tagline">Entre na sua conta e eleve seu jogo.</p>
+
+        <div class="auth-alert-danger" th:if="${msg}">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            <strong th:text="${msg}"></strong>
+        </div>
+
+        <form method="post" action="/login" th:object="${usuario}">
+            <div class="auth-form-group">
+                <input type="text" th:field="*{user}"
+                       class="auth-input"
+                       placeholder="Nome de usuário"
+                       autocomplete="username">
+            </div>
+            <div class="auth-form-group">
+                <input type="password" th:field="*{senha}"
+                       class="auth-input"
+                       placeholder="Senha"
+                       autocomplete="current-password">
+            </div>
+            <button type="submit" class="auth-submit">Entrar</button>
+        </form>
+
+        <div class="auth-link-row">
+            Não tem conta? <a th:href="@{/cadastro}">Cadastre-se</a>
+        </div>
+        <div class="auth-link-row" style="margin-top:10px;">
+            <a th:href="@{/}" style="color:rgba(255,255,255,0.35); font-weight:400;">
+                <i class="bi bi-arrow-left me-1"></i>Voltar ao início
+            </a>
+        </div>
+
+    </div>
+</div>
+<script src="/webjars/jquery/3.6.0/jquery.min.js"></script>
+<script src="/webjars/bootstrap/js/bootstrap.min.js"></script>
+</body>
+</html>

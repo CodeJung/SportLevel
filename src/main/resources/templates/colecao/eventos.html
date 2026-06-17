@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Level | Coleção Eventos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="colecao-page">
+
+    <div th:replace="fragmentos/fragmentos :: cabecalho"></div>
+
+    <!-- ══════════════════════════
+         HERO
+         ══════════════════════════ -->
+    <section class="colecao-hero colecao-hero-eventos">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="colecao-hero-content">
+                <span class="colecao-hero-label label-eventos">Coleção 2026</span>
+                <h1 class="colecao-hero-title">EVENTOS</h1>
+                <p class="colecao-hero-sub">
+                    Tudo que você precisa para competir com estilo e performance. Equipamentos exclusivos para dias de prova.
+                </p>
+                <div class="colecao-hero-stats">
+                    <div>
+                        <span class="colecao-stat-val">18</span>
+                        <span class="colecao-stat-lbl">Produtos</span>
+                    </div>
+                    <div>
+                        <span class="colecao-stat-val">3</span>
+                        <span class="colecao-stat-lbl">Categorias</span>
+                    </div>
+                    <div>
+                        <span class="colecao-stat-val">Frete</span>
+                        <span class="colecao-stat-lbl">Grátis acima R$ 299</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════
+         FILTER BAR
+         ══════════════════════════ -->
+    <div class="filter-bar">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="filter-bar-inner">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterProducts('todos', this)">Todos</button>
+                    <button class="filter-tab" onclick="filterProducts('kit', this)">Kits</button>
+                    <button class="filter-tab" onclick="filterProducts('hidratacao', this)">Hidratação</button>
+                    <button class="filter-tab" onclick="filterProducts('acessorio', this)">Acessórios</button>
+                </div>
+                <div class="filter-sort">
+                    <i class="bi bi-funnel"></i>
+                    <select id="sortSelect" onchange="sortProducts(this.value)">
+                        <option value="featured">Destaques</option>
+                        <option value="price-asc">Menor preço</option>
+                        <option value="price-desc">Maior preço</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════
+         PRODUCTS GRID
+         ══════════════════════════ -->
+    <section class="products-section">
+        <div class="container-fluid px-4 px-lg-5">
+
+            <div class="colecao-breadcrumb mb-4">
+                <a th:href="@{/}">Início</a>
+                <span class="sep">/</span>
+                <a href="#">Produtos</a>
+                <span class="sep">/</span>
+                <span class="current">Eventos</span>
+            </div>
+
+            <div class="row g-4" id="productsGrid">
+
+                <!-- 1 — Kit Maratonista Premium -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="kit" data-price="299.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-best">Mais Vendido</span>
+                        <div class="product-visual vis-eve-1">
+                            <i class="bi bi-box-seam-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Kits</span>
+                            <div class="product-name">Kit Maratonista Premium</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(178)</span>
+                            </div>
+                            <p class="product-desc">Inclui cinto de hidratação 2L, número de peito numerado, toalha esportiva e suplemento energético. Pronto para o dia da prova.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="product-price-old">R$ 399,90</span>
+                                    <div class="product-price">R$ 299,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2 — Cinto de Hidratação 2L -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="hidratacao" data-price="149.90">
+                    <div class="product-card w-100">
+                        <div class="product-visual vis-eve-2">
+                            <i class="bi bi-droplet-half product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Hidratação</span>
+                            <div class="product-name">Cinto de Hidratação 2L</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(241)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#2d6a4f;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                            </div>
+                            <p class="product-desc">Reservatório 2L com mangueira de fácil acesso. Bolsos laterais para gel e pertences. Ajuste fino sem bounce durante a corrida.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 149,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 — Óculos Sport UV400 -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="acessorio" data-price="159.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-new">Novo</span>
+                        <div class="product-visual vis-eve-3">
+                            <i class="bi bi-eyeglasses product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Acessórios</span>
+                            <div class="product-name">Óculos Sport UV400</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★☆</span>
+                                <span class="count">(89)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#f4d35e;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                            </div>
+                            <p class="product-desc">Lentes polarizadas Categoria 3 com proteção UV400. Armação ultraleve em TR-90, vedação lateral e haste antiderrapante.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 159,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 — Pochete Race Performance -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="acessorio" data-price="79.90">
+                    <div class="product-card w-100">
+                        <div class="product-visual vis-eve-4">
+                            <i class="bi bi-bag-heart-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Acessórios</span>
+                            <div class="product-name">Pochete Race Performance</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★☆</span>
+                                <span class="count">(134)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#1d3557;"></div>
+                                <div class="color-dot" style="background:#2d6a4f;"></div>
+                            </div>
+                            <p class="product-desc">Design sem bounce com fecho impermeável. Porta celular até 6.7", 2 bolsos de gel, slot para chip de cronometragem.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 79,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 — Kit Recuperação Pós-Prova -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="kit" data-price="129.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-sale">-20%</span>
+                        <div class="product-visual vis-eve-5">
+                            <i class="bi bi-heart-pulse-fill product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Kits</span>
+                            <div class="product-name">Kit Recuperação Pós-Prova</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(98)</span>
+                            </div>
+                            <p class="product-desc">Inclui foam roller, meias de compressão, bolsa de gelo reutilizável e creme muscular recovery. Volte mais rápido aos treinos.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="product-price-old">R$ 161,90</span>
+                                    <div class="product-price">R$ 129,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6 — Bermuda Compressão Race -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="acessorio" data-price="169.90">
+                    <div class="product-card w-100">
+                        <div class="product-visual vis-eve-6">
+                            <i class="bi bi-person-standing product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Vestuário</span>
+                            <div class="product-name">Bermuda Compressão Race</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(174)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#000;"></div>
+                                <div class="color-dot" style="background:#1d3557;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                            </div>
+                            <p class="product-desc">Compressão graduada para reduzir vibração muscular. 2 bolsos de gel laterais, número de peito integrado e forro interno.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 169,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7 — Garrafa Softflask 500ml (2un) -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="hidratacao" data-price="59.90">
+                    <div class="product-card w-100">
+                        <div class="product-visual vis-eve-7">
+                            <i class="bi bi-cup-straw product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Hidratação</span>
+                            <div class="product-name">Garrafa Softflask 500ml (2un)</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">(289)</span>
+                            </div>
+                            <div class="product-colors">
+                                <div class="color-dot" style="background:#2d6a4f;"></div>
+                                <div class="color-dot" style="background:#1d3557;"></div>
+                                <div class="color-dot" style="background:#e63946;"></div>
+                            </div>
+                            <p class="product-desc">Garrafinhas dobráveis 500ml com bico de mordida. Encaixe em coletes e cintos de hidratação. BPA Free e laváveis.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 59,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8 — Pulseira de Cronometragem Chip -->
+                <div class="col-6 col-lg-4 col-xl-3 d-flex" data-cat="acessorio" data-price="39.90">
+                    <div class="product-card w-100">
+                        <span class="product-badge badge-new">Novo</span>
+                        <div class="product-visual vis-eve-8">
+                            <i class="bi bi-broadcast-pin product-visual-icon"></i>
+                            <div class="product-overlay">
+                                <button class="btn-quick-view">Ver Produto</button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-cat-tag">Acessórios</span>
+                            <div class="product-name">Pulseira Chip de Cronometragem</div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★☆</span>
+                                <span class="count">(55)</span>
+                            </div>
+                            <p class="product-desc">Chip RFID ultra fino em pulseira resistente à água. Compatível com sistemas de cronometragem Timex e ChampionChip. Reutilizável.</p>
+                            <div class="product-footer">
+                                <div>
+                                    <div class="product-price">R$ 39,90</div>
+                                </div>
+                                <a th:href="@{/login}" class="btn-buy">Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /row -->
+        </div>
+    </section>
+
+    <!-- ══════════════════════════
+         UPSELL + EVENTS CTA
+         ══════════════════════════ -->
+    <div class="upsell-strip">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="upsell-title">Continue explorando</div>
+            <div class="d-flex flex-wrap gap-3">
+                <a th:href="@{/colecao/corrida}" class="upsell-link">
+                    <i class="bi bi-person-walking upsell-link-icon"></i> Corrida
+                </a>
+                <a th:href="@{/colecao/treino}" class="upsell-link">
+                    <i class="bi bi-bar-chart-fill upsell-link-icon"></i> Treino
+                </a>
+                <a th:href="@{/eventos}" class="upsell-link">
+                    <i class="bi bi-calendar-event-fill upsell-link-icon"></i> Ver Eventos Esportivos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragmentos/fragmentos :: rodape"></div>
+
+    <script src="/webjars/jquery/3.6.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/js/bootstrap.min.js"></script>
+    <script>
+        function filterProducts(cat, btn) {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('#productsGrid > div[data-cat]').forEach(card => {
+                card.style.display = (cat === 'todos' || card.dataset.cat === cat) ? '' : 'none';
+            });
+        }
+
+        function sortProducts(val) {
+            const grid = document.getElementById('productsGrid');
+            const cards = [...grid.querySelectorAll('div[data-cat]')];
+            cards.sort((a, b) => {
+                const pa = parseFloat(a.dataset.price);
+                const pb = parseFloat(b.dataset.price);
+                if (val === 'price-asc')  return pa - pb;
+                if (val === 'price-desc') return pb - pa;
+                return 0;
+            });
+            cards.forEach(c => grid.appendChild(c));
+        }
+    </script>
+</body>
+</html>

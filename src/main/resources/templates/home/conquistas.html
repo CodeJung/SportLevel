@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Level | Conquistas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+
+        /* ════════════════════════════════
+           PAGE BASE
+           ════════════════════════════════ */
+        .conquistas-page { background: #000; min-height: 100vh; }
+
+        /* ════════════════════════════════
+           HERO
+           ════════════════════════════════ */
+        .conquistas-hero {
+            background:
+                radial-gradient(ellipse at 50% 110%, rgba(160,80,255,0.1) 0%, transparent 55%),
+                linear-gradient(180deg, #0a0a0a 0%, #0f0f0f 100%);
+            padding: 80px 0 64px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .conquistas-hero::before {
+            content: 'CONQUISTAS';
+            position: absolute;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(6rem, 16vw, 16rem);
+            color: rgba(255,255,255,0.02);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            letter-spacing: 8px;
+            white-space: nowrap;
+        }
+
+        /* ════════════════════════════════
+           RARITY LEGEND
+           ════════════════════════════════ */
+        .rarity-strip {
+            background: #080808;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 20px 0;
+        }
+
+        .rarity-legend {
+            display: flex;
+            gap: 32px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .rarity-dot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .rarity-dot::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .rarity-dot.comum::before   { background: #9ca3af; box-shadow: 0 0 6px rgba(156,163,175,0.5); }
+        .rarity-dot.raro::before    { background: #3b82f6; box-shadow: 0 0 6px rgba(59,130,246,0.6); }
+        .rarity-dot.epico::before   { background: #a855f7; box-shadow: 0 0 6px rgba(168,85,247,0.6); }
+        .rarity-dot.lendario::before { background: #ffaa00; box-shadow: 0 0 8px rgba(255,170,0,0.7); }
+
+        .rarity-dot.comum   { color: #9ca3af; }
+        .rarity-dot.raro    { color: #3b82f6; }
+        .rarity-dot.epico   { color: #a855f7; }
+        .rarity-dot.lendario { color: #ffaa00; }
+
+        /* ════════════════════════════════
+           FILTER TABS
+           ════════════════════════════════ */
+        .ach-tabs {
+            background: #060606;
+            border-bottom: 1px solid rgba(255,255,255,0.055);
+            position: sticky;
+            top: 58px;
+            z-index: 100;
+        }
+
+        .ach-tabs-inner {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .ach-tabs-inner::-webkit-scrollbar { display: none; }
+
+        .ach-tab {
+            flex-shrink: 0;
+            padding: 16px 22px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            cursor: pointer;
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .ach-tab:hover { color: rgba(255,255,255,0.7); }
+        .ach-tab.active { color: #fff; border-bottom-color: #a855f7; }
+
+        /* ════════════════════════════════
+           PROGRESS BANNER
+           ════════════════════════════════ */
+        .progress-banner {
+            background: linear-gradient(135deg, #0d0818 0%, #140a2e 50%, #0d0818 100%);
+            border: 1px solid rgba(168,85,247,0.15);
+            border-radius: 14px;
+            padding: 32px 40px;
+            margin-bottom: 60px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .progress-circle-wrap {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+        }
+
+        .progress-circle-svg { transform: rotate(-90deg); }
+
+        .progress-circle-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.06);
+            stroke-width: 6;
+        }
+
+        .progress-circle-fill {
+            fill: none;
+            stroke: url(#progressGrad);
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-dasharray: 276;
+            stroke-dashoffset: 138; /* ~50% */
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .progress-circle-label {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-circle-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            line-height: 1;
+            color: #fff;
+        }
+
+        .progress-circle-of {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 1px;
+        }
+
+        .progress-info { flex: 1; min-width: 200px; }
+
+        .progress-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: #fff;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .progress-subtitle {
+            font-size: 0.875rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 16px;
+        }
+
+        .progress-bar-outer {
+            height: 6px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 3px;
+            overflow: hidden;
+            max-width: 340px;
+        }
+
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #6d28d9, #a855f7, #c084fc);
+            border-radius: 3px;
+            width: 50%;
+            transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .progress-pts {
+            margin-left: auto;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .progress-pts-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: #a855f7;
+            line-height: 1;
+        }
+
+        .progress-pts-lbl {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+        }
+
+        /* ════════════════════════════════
+           BADGE GRID
+           ════════════════════════════════ */
+        .badges-section {
+            padding: 72px 0 80px;
+            background: #000;
+        }
+
+        .badge-group-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.75);
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .badge-group-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .badge-group-title i { font-size: 1.2rem; }
+
+        /* The badge card */
+        .badge-card {
+            background: #0d0d0d;
+            border-radius: 16px;
+            padding: 28px 20px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.055);
+        }
+
+        .badge-card:hover {
+            transform: translateY(-6px);
+        }
+
+        /* Rarity glow on hover */
+        .badge-card.comum:hover    { border-color: rgba(156,163,175,0.25); box-shadow: 0 16px 40px rgba(156,163,175,0.08); }
+        .badge-card.raro:hover     { border-color: rgba(59,130,246,0.3);   box-shadow: 0 16px 40px rgba(59,130,246,0.12); }
+        .badge-card.epico:hover    { border-color: rgba(168,85,247,0.35);  box-shadow: 0 16px 40px rgba(168,85,247,0.15); }
+        .badge-card.lendario:hover { border-color: rgba(255,170,0,0.4);    box-shadow: 0 16px 40px rgba(255,170,0,0.18); }
+
+        /* Rarity top stripe */
+        .badge-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .badge-card.comum::before    { background: linear-gradient(90deg, transparent, #9ca3af, transparent); }
+        .badge-card.raro::before     { background: linear-gradient(90deg, transparent, #3b82f6, transparent); }
+        .badge-card.epico::before    { background: linear-gradient(90deg, transparent, #a855f7, transparent); }
+        .badge-card.lendario::before { background: linear-gradient(90deg, transparent, #ffaa00, transparent); }
+
+        /* Locked state */
+        .badge-card.locked {
+            opacity: 0.38;
+            filter: grayscale(1);
+        }
+
+        .badge-card.locked:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: rgba(255,255,255,0.055);
+        }
+
+        /* The hexagonal icon frame */
+        .badge-hex {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 18px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-hex-bg {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+        }
+
+        .badge-card.comum    .badge-hex-bg { background: rgba(156,163,175,0.12); }
+        .badge-card.raro     .badge-hex-bg { background: rgba(59,130,246,0.12);  }
+        .badge-card.epico    .badge-hex-bg { background: rgba(168,85,247,0.13);  }
+        .badge-card.lendario .badge-hex-bg { background: rgba(255,170,0,0.12);   }
+
+        .badge-hex-icon {
+            position: relative;
+            z-index: 1;
+            font-size: 2rem;
+        }
+
+        .badge-card.comum    .badge-hex-icon { color: #9ca3af; }
+        .badge-card.raro     .badge-hex-icon { color: #3b82f6; }
+        .badge-card.epico    .badge-hex-icon { color: #a855f7; }
+        .badge-card.lendario .badge-hex-icon { color: #ffaa00; }
+
+        /* Glow pulse for unlocked legendary */
+        .badge-card.lendario:not(.locked) .badge-hex-icon {
+            animation: goldPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes goldPulse {
+            0%, 100% { text-shadow: 0 0 8px rgba(255,170,0,0.4); }
+            50%       { text-shadow: 0 0 22px rgba(255,170,0,0.8), 0 0 40px rgba(255,170,0,0.3); }
+        }
+
+        .badge-card.epico:not(.locked) .badge-hex-icon {
+            animation: purplePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes purplePulse {
+            0%, 100% { text-shadow: 0 0 8px rgba(168,85,247,0.4); }
+            50%       { text-shadow: 0 0 22px rgba(168,85,247,0.7), 0 0 36px rgba(168,85,247,0.25); }
+        }
+
+        /* Rarity tag */
+        .badge-rarity {
+            display: inline-block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 100px;
+            margin-bottom: 10px;
+        }
+
+        .badge-card.comum    .badge-rarity { background: rgba(156,163,175,0.1); color: #9ca3af; }
+        .badge-card.raro     .badge-rarity { background: rgba(59,130,246,0.1);  color: #3b82f6; }
+        .badge-card.epico    .badge-rarity { background: rgba(168,85,247,0.1);  color: #a855f7; }
+        .badge-card.lendario .badge-rarity { background: rgba(255,170,0,0.1);   color: #ffaa00; }
+
+        .badge-name {
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: #fff;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .badge-desc {
+            font-size: 0.76rem;
+            color: rgba(255,255,255,0.38);
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        /* XP reward */
+        .badge-xp {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 100px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            color: rgba(255,255,255,0.4);
+        }
+
+        .badge-card.lendario:not(.locked) .badge-xp { color: #ffaa00; border-color: rgba(255,170,0,0.2); background: rgba(255,170,0,0.06); }
+        .badge-card.epico:not(.locked)    .badge-xp { color: #a855f7; border-color: rgba(168,85,247,0.2); background: rgba(168,85,247,0.06); }
+        .badge-card.raro:not(.locked)     .badge-xp { color: #3b82f6; border-color: rgba(59,130,246,0.2);  background: rgba(59,130,246,0.06); }
+        .badge-card.comum:not(.locked)    .badge-xp { color: #9ca3af; border-color: rgba(156,163,175,0.2); background: rgba(156,163,175,0.05); }
+
+        /* Lock overlay */
+        .badge-lock {
+            position: absolute;
+            bottom: 12px;
+            right: 14px;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.2);
+        }
+
+        /* Unlocked checkmark */
+        .badge-check {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #fff;
+        }
+
+        /* NEW label */
+        .badge-new {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            background: #ef4444;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+
+        /* Shine effect on unlocked legendary */
+        .badge-card.lendario:not(.locked)::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                105deg,
+                transparent 40%,
+                rgba(255,170,0,0.04) 50%,
+                transparent 60%
+            );
+            animation: shine 4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shine {
+            0%   { transform: translateX(-100%) rotate(0deg); }
+            100% { transform: translateX(100%) rotate(0deg); }
+        }
+
+        /* Section spacer */
+        .badge-group { margin-bottom: 60px; }
+
+        /* ════════════════════════════════
+           TOOLTIP
+           ════════════════════════════════ */
+        .badge-card[title]:hover::after {
+            display: none; /* using custom tooltip */
+        }
+
+    </style>
+</head>
+<body class="conquistas-page">
+
+    <div th:replace="fragmentos/fragmentos :: cabecalho"></div>
+
+    <!-- ══════════════════════════
+         HERO
+         ══════════════════════════ -->
+    <section class="conquistas-hero">
+        <div class="container" style="position:relative;">
+            <span class="section-eyebrow" style="color:#a855f7;">Seu Progresso</span>
+            <h1 class="ranking-hero-title" style="color:#fff;">CONQUISTAS<br>&amp; INSÍGNIAS</h1>
+            <p style="color:rgba(255,255,255,0.4); font-size:0.9rem; margin-top:14px; position:relative;">
+                Complete desafios, participe de eventos e desbloqueie insígnias exclusivas.
+            </p>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════
+         RARITY LEGEND
+         ══════════════════════════ -->
+    <div class="rarity-strip">
+        <div class="rarity-legend">
+            <span class="rarity-dot comum">Comum</span>
+            <span class="rarity-dot raro">Raro</span>
+            <span class="rarity-dot epico">Épico</span>
+            <span class="rarity-dot lendario">Lendário</span>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════
+         FILTER TABS
+         ══════════════════════════ -->
+    <div class="ach-tabs">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="ach-tabs-inner">
+                <button class="ach-tab active" onclick="filterCat('todos', this)">
+                    <i class="bi bi-grid-fill"></i> Todas
+                </button>
+                <button class="ach-tab" onclick="filterCat('iniciante', this)">
+                    <i class="bi bi-star-fill"></i> Iniciante
+                </button>
+                <button class="ach-tab" onclick="filterCat('corrida', this)">
+                    <i class="bi bi-person-walking"></i> Corrida
+                </button>
+                <button class="ach-tab" onclick="filterCat('ciclismo', this)">
+                    <i class="bi bi-bicycle"></i> Ciclismo
+                </button>
+                <button class="ach-tab" onclick="filterCat('natacao', this)">
+                    <i class="bi bi-water"></i> Natação
+                </button>
+                <button class="ach-tab" onclick="filterCat('eventos', this)">
+                    <i class="bi bi-calendar-event-fill"></i> Eventos
+                </button>
+                <button class="ach-tab" onclick="filterCat('lendario', this)">
+                    <i class="bi bi-lightning-charge-fill"></i> Lendário
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════
+         PROGRESS BANNER
+         ══════════════════════════ -->
+    <section class="badges-section">
+        <div class="container-fluid px-4 px-lg-5">
+
+            <div class="progress-banner">
+                <!-- SVG circle progress -->
+                <div class="progress-circle-wrap">
+                    <svg class="progress-circle-svg" width="100" height="100" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%"   stop-color="#6d28d9"/>
+                                <stop offset="100%" stop-color="#c084fc"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-circle-bg" cx="50" cy="50" r="44"/>
+                        <circle class="progress-circle-fill" id="circleProgress" cx="50" cy="50" r="44"/>
+                    </svg>
+                    <div class="progress-circle-label">
+                        <span class="progress-circle-num" id="unlockedCount">12</span>
+                        <span class="progress-circle-of">de 24</span>
+                    </div>
+                </div>
+
+                <div class="progress-info">
+                    <div class="progress-title">SEU PROGRESSO</div>
+                    <div class="progress-subtitle">12 conquistas desbloqueadas de 24 disponíveis</div>
+                    <div class="progress-bar-outer">
+                        <div class="progress-bar-inner" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <div class="progress-pts">
+                    <div class="progress-pts-num">2.480</div>
+                    <div class="progress-pts-lbl">XP Conquistados</div>
+                </div>
+            </div>
+
+            <!-- ── INICIANTE ────────────── -->
+            <div class="badge-group" data-cat="iniciante">
+                <div class="badge-group-title">
+                    <i class="bi bi-star-fill" style="color:#ffaa00;"></i> Iniciante
+                </div>
+                <div class="row g-3">
+
+                    <!-- Bem-vindo — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card comum" data-cat="iniciante">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-door-open-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Comum</div>
+                            <div class="badge-name">Bem-vindo ao Jogo</div>
+                            <div class="badge-desc">Crie sua conta no Sport Level</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +50 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Primeiro Login — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card comum" data-cat="iniciante">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-person-check-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Comum</div>
+                            <div class="badge-name">Primeiro Login</div>
+                            <div class="badge-desc">Acesse sua conta pela primeira vez</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +50 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Primeira Inscrição — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card raro" data-cat="iniciante">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-ticket-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Raro</div>
+                            <div class="badge-name">Primeira Inscrição</div>
+                            <div class="badge-desc">Inscreva-se em um evento pela primeira vez</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +100 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Perfil Completo — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card comum locked" data-cat="iniciante">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-person-badge-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Comum</div>
+                            <div class="badge-name">Perfil Completo</div>
+                            <div class="badge-desc">Preencha todos os dados do seu perfil</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +75 XP</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── CORRIDA ────────────── -->
+            <div class="badge-group" data-cat="corrida">
+                <div class="badge-group-title">
+                    <i class="bi bi-person-walking" style="color:#3b82f6;"></i> Corrida
+                </div>
+                <div class="row g-3">
+
+                    <!-- Largada — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card comum" data-cat="corrida">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-flag-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Comum</div>
+                            <div class="badge-name">Largada</div>
+                            <div class="badge-desc">Participe do seu primeiro evento de corrida</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +100 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Clube dos 5K — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card raro" data-cat="corrida">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-5-circle-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Raro</div>
+                            <div class="badge-name">Clube dos 5K</div>
+                            <div class="badge-desc">Complete uma corrida de 5 quilômetros</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +150 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Velocista — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card epico locked" data-cat="corrida">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-wind badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Épico</div>
+                            <div class="badge-name">Velocista</div>
+                            <div class="badge-desc">Complete 5K em menos de 25 minutos</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +300 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Maratonista BSB — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card lendario locked" data-cat="corrida">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-award-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Lendário</div>
+                            <div class="badge-name">Maratonista BSB</div>
+                            <div class="badge-desc">Complete a Maratona de Brasília (42km)</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +1.000 XP</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── CICLISMO ────────────── -->
+            <div class="badge-group" data-cat="ciclismo">
+                <div class="badge-group-title">
+                    <i class="bi bi-bicycle" style="color:#22c55e;"></i> Ciclismo
+                </div>
+                <div class="row g-3">
+
+                    <!-- Pedal Urbano — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card comum" data-cat="ciclismo">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-bicycle badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Comum</div>
+                            <div class="badge-name">Pedal Urbano</div>
+                            <div class="badge-desc">Participe do primeiro evento de ciclismo</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +100 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Trilheiro do DF — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card raro" data-cat="ciclismo">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-new">NOVO</div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-tree-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Raro</div>
+                            <div class="badge-name">Trilheiro do DF</div>
+                            <div class="badge-desc">Complete uma trilha no Parque da Cidade</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +200 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Eixão Livre — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card epico locked" data-cat="ciclismo">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-road badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Épico</div>
+                            <div class="badge-name">Eixão Livre</div>
+                            <div class="badge-desc">Pedale no Eixão em 3 domingos seguidos</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +350 XP</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── NATAÇÃO ────────────── -->
+            <div class="badge-group" data-cat="natacao">
+                <div class="badge-group-title">
+                    <i class="bi bi-water" style="color:#0ea5e9;"></i> Natação
+                </div>
+                <div class="row g-3">
+
+                    <!-- Mergulhador — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card comum" data-cat="natacao">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-water badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Comum</div>
+                            <div class="badge-name">Mergulhador</div>
+                            <div class="badge-desc">Participe do primeiro evento de natação</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +100 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Peixe Dourado — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card epico locked" data-cat="natacao">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-droplet-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Épico</div>
+                            <div class="badge-name">Peixe Dourado</div>
+                            <div class="badge-desc">Complete 1.500m em menos de 30 minutos</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +400 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Lago Paranoá — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card lendario locked" data-cat="natacao">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-stars badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Lendário</div>
+                            <div class="badge-name">Travessia do Paranoá</div>
+                            <div class="badge-desc">Complete a travessia do Lago Paranoá</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +1.200 XP</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── EVENTOS ────────────── -->
+            <div class="badge-group" data-cat="eventos">
+                <div class="badge-group-title">
+                    <i class="bi bi-calendar-event-fill" style="color:#f59e0b;"></i> Eventos
+                </div>
+                <div class="row g-3">
+
+                    <!-- 5 Eventos — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card raro" data-cat="eventos">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-calendar2-check-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Raro</div>
+                            <div class="badge-name">5 Eventos</div>
+                            <div class="badge-desc">Participe de 5 eventos esportivos</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +250 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Veterano — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card epico" data-cat="eventos">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-shield-fill-check badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Épico</div>
+                            <div class="badge-name">Veterano</div>
+                            <div class="badge-desc">Participe de 10 eventos esportivos</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +500 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Inscrito do Mês — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card raro locked" data-cat="eventos">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-calendar-heart-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Raro</div>
+                            <div class="badge-name">Inscrito do Mês</div>
+                            <div class="badge-desc">Participe de 3 eventos no mesmo mês</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +200 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Campeão Regional — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card lendario locked" data-cat="eventos">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-trophy-fill badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Lendário</div>
+                            <div class="badge-name">Campeão Regional</div>
+                            <div class="badge-desc">Vença um evento regional de Brasília</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +2.000 XP</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── LENDÁRIO ────────────── -->
+            <div class="badge-group" data-cat="lendario">
+                <div class="badge-group-title" style="color:#ffaa00;">
+                    <i class="bi bi-lightning-charge-fill" style="color:#ffaa00;"></i> Lendário
+                </div>
+                <div class="row g-3">
+
+                    <!-- Atleta Completo — DESBLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card lendario" data-cat="lendario">
+                            <div class="badge-check"><i class="bi bi-check-lg"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-person-fill-gear badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Lendário</div>
+                            <div class="badge-name">Atleta Completo</div>
+                            <div class="badge-desc">Participe de todas as modalidades esportivas</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +1.500 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Elite BSB — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card lendario locked" data-cat="lendario">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-gem badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Lendário</div>
+                            <div class="badge-name">Elite BSB</div>
+                            <div class="badge-desc">Entre no Top 10 do ranking geral de Brasília</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +3.000 XP</div>
+                        </div>
+                    </div>
+
+                    <!-- Sport Level Legend — BLOQUEADO -->
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="badge-card lendario locked" data-cat="lendario">
+                            <div class="badge-lock"><i class="bi bi-lock-fill"></i></div>
+                            <div class="badge-hex">
+                                <div class="badge-hex-bg"></div>
+                                <i class="bi bi-stars badge-hex-icon"></i>
+                            </div>
+                            <div class="badge-rarity">Lendário</div>
+                            <div class="badge-name">Sport Level Legend</div>
+                            <div class="badge-desc">Desbloqueie todas as conquistas disponíveis</div>
+                            <div class="badge-xp"><i class="bi bi-lightning-charge-fill"></i> +5.000 XP</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="text-center mt-3 pt-2">
+                <p style="color:rgba(255,255,255,0.35); font-size:0.875rem; margin-bottom:20px;">
+                    Pronto para desbloquear mais conquistas?
+                </p>
+                <a th:href="@{/eventos}" class="sport-btn-primary sport-btn-lg me-3">Ver Eventos</a>
+                <a th:href="@{/ranking}" class="sport-btn-outline sport-btn-lg">Ver Ranking</a>
+            </div>
+
+        </div>
+    </section>
+
+    <div th:replace="fragmentos/fragmentos :: rodape"></div>
+
+    <script src="/webjars/jquery/3.6.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/js/bootstrap.min.js"></script>
+    <script>
+        // ── Filter by category ──
+        function filterCat(cat, btn) {
+            document.querySelectorAll('.ach-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.badge-group').forEach(group => {
+                const groupCat = group.dataset.cat;
+                if (cat === 'todos' || groupCat === cat || groupCat === 'iniciante') {
+                    group.style.display = (cat === 'todos' || groupCat === cat) ? '' : 'none';
+                } else {
+                    group.style.display = 'none';
+                }
+                if (cat === 'todos') group.style.display = '';
+            });
+
+            // also filter individual cards when cat is a specific one
+            if (cat !== 'todos') {
+                document.querySelectorAll('.badge-group').forEach(group => {
+                    group.style.display = (group.dataset.cat === cat) ? '' : 'none';
+                });
+            }
+        }
+
+        // ── Animate progress circle on load ──
+        window.addEventListener('load', () => {
+            const total = 24;
+            const unlocked = 12;
+            const pct = unlocked / total;
+            const circumference = 2 * Math.PI * 44; // r=44
+            const offset = circumference * (1 - pct);
+            setTimeout(() => {
+                document.getElementById('circleProgress').style.strokeDasharray = circumference;
+                document.getElementById('circleProgress').style.strokeDashoffset = offset;
+                document.getElementById('progressBar').style.width = (pct * 100) + '%';
+            }, 300);
+        });
+    </script>
+</body>
+</html>

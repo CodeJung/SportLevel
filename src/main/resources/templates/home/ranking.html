@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Level | Ranking Brasília</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+
+        /* ── Page ── */
+        .ranking-page { background: #000; min-height: 100vh; }
+
+        /* ── Hero ── */
+        .ranking-hero {
+            background:
+                radial-gradient(ellipse at 50% 100%, rgba(255,170,0,0.08) 0%, transparent 60%),
+                linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+            padding: 80px 0 60px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ranking-hero::before {
+            content: 'RANKING';
+            position: absolute;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(10rem, 22vw, 22rem);
+            color: rgba(255,255,255,0.025);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            letter-spacing: 10px;
+            white-space: nowrap;
+        }
+
+        .ranking-hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.5rem, 7vw, 6.5rem);
+            color: #fff;
+            line-height: 0.95;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .ranking-hero-sub {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.9rem;
+            margin-top: 14px;
+            position: relative;
+        }
+
+        .ranking-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,170,0,0.1);
+            border: 1px solid rgba(255,170,0,0.25);
+            border-radius: 100px;
+            padding: 6px 18px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffaa00;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        /* ── Sport filter tabs ── */
+        .sport-tabs {
+            background: #080808;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 0;
+            position: sticky;
+            top: 58px;
+            z-index: 100;
+        }
+
+        .sport-tabs-inner {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .sport-tabs-inner::-webkit-scrollbar { display: none; }
+
+        .sport-tab {
+            flex-shrink: 0;
+            padding: 18px 24px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.38);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sport-tab:hover { color: rgba(255,255,255,0.75); }
+
+        .sport-tab.active {
+            color: #fff;
+            border-bottom-color: #ffaa00;
+        }
+
+        /* ── Podium ── */
+        .podium-section {
+            padding: 80px 0 60px;
+            background: #050505;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .podium-wrap {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Podium card base */
+        .podium-card {
+            border-radius: 14px;
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+
+        .podium-card:hover { transform: translateY(-6px); }
+
+        /* 1st place */
+        .podium-1 {
+            width: 280px;
+            background: linear-gradient(160deg, #1a1400 0%, #2a2000 50%, #1a1400 100%);
+            border: 1px solid rgba(255,170,0,0.3);
+            padding: 40px 28px 32px;
+            order: 2;
+        }
+
+        /* 2nd place */
+        .podium-2 {
+            width: 240px;
+            background: linear-gradient(160deg, #111 0%, #1a1a1a 50%, #111 100%);
+            border: 1px solid rgba(192,192,192,0.2);
+            padding: 32px 24px 28px;
+            order: 1;
+        }
+
+        /* 3rd place */
+        .podium-3 {
+            width: 240px;
+            background: linear-gradient(160deg, #0d0906 0%, #1a130a 50%, #0d0906 100%);
+            border: 1px solid rgba(205,127,50,0.2);
+            padding: 32px 24px 28px;
+            order: 3;
+        }
+
+        .podium-crown {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .podium-position {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .podium-1 .podium-position { color: #ffaa00; }
+        .podium-2 .podium-position { color: #c0c0c0; }
+        .podium-3 .podium-position { color: #cd7f32; }
+
+        .podium-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            margin: 0 auto 16px;
+            letter-spacing: 1px;
+        }
+
+        .podium-1 .podium-avatar { background: rgba(255,170,0,0.15); color: #ffaa00; border: 2px solid rgba(255,170,0,0.35); width: 96px; height: 96px; font-size: 2.4rem; }
+        .podium-2 .podium-avatar { background: rgba(192,192,192,0.08); color: #c0c0c0; border: 2px solid rgba(192,192,192,0.2); }
+        .podium-3 .podium-avatar { background: rgba(205,127,50,0.08); color: #cd7f32; border: 2px solid rgba(205,127,50,0.2); }
+
+        .podium-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .podium-sport {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .podium-1 .podium-sport { color: rgba(255,170,0,0.6); }
+        .podium-2 .podium-sport { color: rgba(192,192,192,0.5); }
+        .podium-3 .podium-sport { color: rgba(205,127,50,0.5); }
+
+        .podium-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 18px;
+        }
+
+        .podium-stat-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            line-height: 1;
+            display: block;
+        }
+
+        .podium-1 .podium-stat-val { color: #ffaa00; }
+        .podium-2 .podium-stat-val { color: #c0c0c0; }
+        .podium-3 .podium-stat-val { color: #cd7f32; }
+
+        .podium-stat-lbl {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ── Leaderboard table ── */
+        .leaderboard-section {
+            padding: 72px 0 80px;
+            background: #000;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .leaderboard-table thead th {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+            padding: 0 20px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .leaderboard-row {
+            background: #0f0f0f;
+            border: 1px solid rgba(255,255,255,0.055);
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .leaderboard-row:hover {
+            background: #161616;
+            border-color: rgba(255,255,255,0.1);
+            transform: translateX(4px);
+        }
+
+        .leaderboard-row td {
+            padding: 18px 20px;
+            vertical-align: middle;
+        }
+
+        .leaderboard-row td:first-child { border-radius: 10px 0 0 10px; }
+        .leaderboard-row td:last-child  { border-radius: 0 10px 10px 0; }
+
+        .lb-rank {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            color: rgba(255,255,255,0.2);
+            width: 60px;
+            text-align: center;
+        }
+
+        .lb-rank.top3 { color: #ffaa00; }
+
+        .lb-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.5);
+            flex-shrink: 0;
+        }
+
+        .lb-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .lb-city {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.35);
+            margin-top: 2px;
+        }
+
+        .lb-sport-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 100px;
+            padding: 5px 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+        }
+
+        .lb-points {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            color: #fff;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .lb-points span {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+            margin-left: 4px;
+        }
+
+        .lb-events {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+            text-align: center;
+        }
+
+        .lb-trend {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .lb-trend.up   { color: #22c55e; }
+        .lb-trend.down { color: #ef4444; }
+        .lb-trend.same { color: rgba(255,255,255,0.2); }
+
+        /* Progress bar */
+        .lb-progress-wrap { width: 100px; }
+
+        .lb-progress-bar {
+            height: 3px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .lb-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffaa00, #ff6600);
+            border-radius: 2px;
+        }
+
+        /* ── Stats strip ── */
+        .stats-strip {
+            background: #0a0a0a;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 44px 0;
+        }
+
+        .stat-item { text-align: center; }
+
+        .stat-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            color: #fff;
+            line-height: 1;
+            letter-spacing: 2px;
+        }
+
+        .stat-number span { color: #ffaa00; }
+
+        .stat-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            margin-top: 6px;
+        }
+
+        /* responsive */
+        @media (max-width: 768px) {
+            .podium-1, .podium-2, .podium-3 { width: 100%; max-width: 320px; }
+            .podium-wrap { flex-direction: column; align-items: center; }
+            .podium-2 { order: 1; }
+            .podium-1 { order: 0; }
+            .podium-3 { order: 2; }
+            .lb-progress-wrap, .lb-trend, .lb-events { display: none; }
+        }
+    </style>
+</head>
+<body class="ranking-page">
+
+    <div th:replace="fragmentos/fragmentos :: cabecalho"></div>
+
+    <!-- ══════════════════════════════════════
+         HERO
+         ══════════════════════════════════════ -->
+    <section class="ranking-hero">
+        <div class="container">
+            <span class="ranking-hero-badge">
+                <i class="bi bi-geo-alt-fill"></i>
+                Brasília &mdash; Distrito Federal
+            </span>
+            <h1 class="ranking-hero-title">RANKING<br>DE ATLETAS</h1>
+            <p class="ranking-hero-sub">Os melhores atletas de Brasília em todos os esportes &mdash; temporada 2026</p>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SPORT FILTER TABS
+         ══════════════════════════════════════ -->
+    <div class="sport-tabs">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="sport-tabs-inner">
+                <button class="sport-tab active" onclick="filterSport('todos', this)">
+                    <i class="bi bi-grid-fill"></i> Todos
+                </button>
+                <button class="sport-tab" onclick="filterSport('corrida', this)">
+                    <i class="bi bi-person-walking"></i> Corrida
+                </button>
+                <button class="sport-tab" onclick="filterSport('ciclismo', this)">
+                    <i class="bi bi-bicycle"></i> Ciclismo
+                </button>
+                <button class="sport-tab" onclick="filterSport('natacao', this)">
+                    <i class="bi bi-water"></i> Natação
+                </button>
+                <button class="sport-tab" onclick="filterSport('atletismo', this)">
+                    <i class="bi bi-flag-fill"></i> Atletismo
+                </button>
+                <button class="sport-tab" onclick="filterSport('futsal', this)">
+                    <i class="bi bi-trophy-fill"></i> Futsal
+                </button>
+                <button class="sport-tab" onclick="filterSport('volei', this)">
+                    <i class="bi bi-circle"></i> Vôlei
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         STATS STRIP
+         ══════════════════════════════════════ -->
+    <div class="stats-strip">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">2<span>.</span>400</div>
+                        <div class="stat-label">Atletas Cadastrados</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">6</div>
+                        <div class="stat-label">Modalidades</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">48</div>
+                        <div class="stat-label">Eventos em 2026</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number"><span>#</span>BSB</div>
+                        <div class="stat-label">Capital do Esporte</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         PODIUM — TOP 3
+         ══════════════════════════════════════ -->
+    <section class="podium-section">
+        <div class="container">
+
+            <div class="text-center mb-5">
+                <span class="section-eyebrow">Hall da Fama</span>
+                <h2 class="section-title">PÓDIO DA TEMPORADA</h2>
+            </div>
+
+            <div class="podium-wrap" id="podiumWrap">
+
+                <!-- 2º lugar -->
+                <div class="podium-card podium-2" data-sport="corrida">
+                    <div class="podium-position">2</div>
+                    <div class="podium-avatar">DM</div>
+                    <div class="podium-name">Diego Martins</div>
+                    <div class="podium-sport">Corrida</div>
+                    <div class="podium-stats">
+                        <div>
+                            <span class="podium-stat-val">4.610</span>
+                            <span class="podium-stat-lbl">Pontos</span>
+                        </div>
+                        <div>
+                            <span class="podium-stat-val">18</span>
+                            <span class="podium-stat-lbl">Eventos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1º lugar -->
+                <div class="podium-card podium-1" data-sport="atletismo">
+                    <span class="podium-crown">👑</span>
+                    <div class="podium-position">1</div>
+                    <div class="podium-avatar">CF</div>
+                    <div class="podium-name">Carlos Ferreira</div>
+                    <div class="podium-sport">Atletismo</div>
+                    <div class="podium-stats">
+                        <div>
+                            <span class="podium-stat-val">5.240</span>
+                            <span class="podium-stat-lbl">Pontos</span>
+                        </div>
+                        <div>
+                            <span class="podium-stat-val">22</span>
+                            <span class="podium-stat-lbl">Eventos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3º lugar -->
+                <div class="podium-card podium-3" data-sport="ciclismo">
+                    <div class="podium-position">3</div>
+                    <div class="podium-avatar">AO</div>
+                    <div class="podium-name">Ana Oliveira</div>
+                    <div class="podium-sport">Ciclismo</div>
+                    <div class="podium-stats">
+                        <div>
+                            <span class="podium-stat-val">4.390</span>
+                            <span class="podium-stat-lbl">Pontos</span>
+                        </div>
+                        <div>
+                            <span class="podium-stat-val">16</span>
+                            <span class="podium-stat-lbl">Eventos</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         LEADERBOARD
+         ══════════════════════════════════════ -->
+    <section class="leaderboard-section">
+        <div class="container-fluid px-4 px-lg-5">
+
+            <div class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-3">
+                <div>
+                    <span class="section-eyebrow">Classificação geral</span>
+                    <h2 class="section-title">TABELA COMPLETA</h2>
+                </div>
+                <div style="font-size:0.78rem; color:rgba(255,255,255,0.3);">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Atualizado em 28/05/2026
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">#</th>
+                            <th>Atleta</th>
+                            <th>Modalidade</th>
+                            <th class="text-center">Eventos</th>
+                            <th class="text-center">Tendência</th>
+                            <th></th>
+                            <th class="text-end">Pontos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+
+                        <!-- Rank 4 -->
+                        <tr class="leaderboard-row" data-sport="natacao">
+                            <td><div class="lb-rank">4</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">JP</div>
+                                    <div>
+                                        <div class="lb-name">Juliana Pereira</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Asa Norte, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-water"></i> Natação</span></td>
+                            <td><div class="lb-events">14</div></td>
+                            <td><div class="lb-trend up"><i class="bi bi-arrow-up-short"></i>+2</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">4.120 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:78%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">4.120 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 5 -->
+                        <tr class="leaderboard-row" data-sport="futsal">
+                            <td><div class="lb-rank">5</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">RS</div>
+                                    <div>
+                                        <div class="lb-name">Rafael Souza</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Taguatinga, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-trophy-fill"></i> Futsal</span></td>
+                            <td><div class="lb-events">19</div></td>
+                            <td><div class="lb-trend down"><i class="bi bi-arrow-down-short"></i>-1</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">3.980 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:76%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">3.980 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 6 -->
+                        <tr class="leaderboard-row" data-sport="volei">
+                            <td><div class="lb-rank">6</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">FL</div>
+                                    <div>
+                                        <div class="lb-name">Fernanda Lima</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Plano Piloto, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-circle"></i> Vôlei</span></td>
+                            <td><div class="lb-events">12</div></td>
+                            <td><div class="lb-trend up"><i class="bi bi-arrow-up-short"></i>+3</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">3.750 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:71%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">3.750 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 7 -->
+                        <tr class="leaderboard-row" data-sport="corrida">
+                            <td><div class="lb-rank">7</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">MC</div>
+                                    <div>
+                                        <div class="lb-name">Marcos Costa</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Ceilândia, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-person-walking"></i> Corrida</span></td>
+                            <td><div class="lb-events">17</div></td>
+                            <td><div class="lb-trend same"><i class="bi bi-dash"></i> —</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">3.620 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:69%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">3.620 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 8 -->
+                        <tr class="leaderboard-row" data-sport="atletismo">
+                            <td><div class="lb-rank">8</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">PA</div>
+                                    <div>
+                                        <div class="lb-name">Priscila Alves</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Samambaia, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-flag-fill"></i> Atletismo</span></td>
+                            <td><div class="lb-events">11</div></td>
+                            <td><div class="lb-trend up"><i class="bi bi-arrow-up-short"></i>+1</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">3.480 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:66%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">3.480 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 9 -->
+                        <tr class="leaderboard-row" data-sport="ciclismo">
+                            <td><div class="lb-rank">9</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">TC</div>
+                                    <div>
+                                        <div class="lb-name">Thiago Carvalho</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Águas Claras, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-bicycle"></i> Ciclismo</span></td>
+                            <td><div class="lb-events">9</div></td>
+                            <td><div class="lb-trend down"><i class="bi bi-arrow-down-short"></i>-2</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">3.210 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:61%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">3.210 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 10 -->
+                        <tr class="leaderboard-row" data-sport="natacao">
+                            <td><div class="lb-rank">10</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">BM</div>
+                                    <div>
+                                        <div class="lb-name">Beatriz Moura</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Guará, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-water"></i> Natação</span></td>
+                            <td><div class="lb-events">10</div></td>
+                            <td><div class="lb-trend up"><i class="bi bi-arrow-up-short"></i>+4</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">2.990 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:57%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">2.990 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 11 -->
+                        <tr class="leaderboard-row" data-sport="futsal">
+                            <td><div class="lb-rank">11</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">LB</div>
+                                    <div>
+                                        <div class="lb-name">Lucas Barbosa</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Sobradinho, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-trophy-fill"></i> Futsal</span></td>
+                            <td><div class="lb-events">8</div></td>
+                            <td><div class="lb-trend same"><i class="bi bi-dash"></i> —</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">2.740 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:52%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">2.740 <span>pts</span></div></td>
+                        </tr>
+
+                        <!-- Rank 12 -->
+                        <tr class="leaderboard-row" data-sport="volei">
+                            <td><div class="lb-rank">12</div></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lb-avatar">VN</div>
+                                    <div>
+                                        <div class="lb-name">Vanessa Nunes</div>
+                                        <div class="lb-city"><i class="bi bi-geo-alt me-1"></i>Gama, Brasília</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="lb-sport-badge"><i class="bi bi-circle"></i> Vôlei</span></td>
+                            <td><div class="lb-events">7</div></td>
+                            <td><div class="lb-trend down"><i class="bi bi-arrow-down-short"></i>-1</div></td>
+                            <td>
+                                <div class="lb-progress-wrap">
+                                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.35);">2.510 / 5.240</div>
+                                    <div class="lb-progress-bar"><div class="lb-progress-fill" style="width:47%"></div></div>
+                                </div>
+                            </td>
+                            <td><div class="lb-points">2.510 <span>pts</span></div></td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CTA to join -->
+            <div class="text-center mt-5 pt-3">
+                <p style="color:rgba(255,255,255,0.38); font-size:0.9rem; margin-bottom:20px;">
+                    Quer aparecer nessa lista? Cadastre-se e comece a competir.
+                </p>
+                <a th:href="@{/cadastro}" class="sport-btn-primary sport-btn-lg me-3">Criar Minha Conta</a>
+                <a th:href="@{/eventos}" class="sport-btn-outline sport-btn-lg">Ver Eventos</a>
+            </div>
+
+        </div>
+    </section>
+
+    <div th:replace="fragmentos/fragmentos :: rodape"></div>
+
+    <script src="/webjars/jquery/3.6.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/js/bootstrap.min.js"></script>
+    <script>
+        function filterSport(sport, btn) {
+            // Update active tab
+            document.querySelectorAll('.sport-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Filter table rows
+            document.querySelectorAll('#leaderboardBody tr').forEach(row => {
+                const rowSport = row.dataset.sport;
+                row.style.display = (sport === 'todos' || rowSport === sport) ? '' : 'none';
+            });
+
+            // Filter podium cards
+            document.querySelectorAll('.podium-card').forEach(card => {
+                const cardSport = card.dataset.sport;
+                card.style.opacity = (sport === 'todos' || cardSport === sport) ? '1' : '0.2';
+                card.style.transform = (sport === 'todos' || cardSport === sport) ? '' : 'scale(0.95)';
+            });
+        }
+    </script>
+</body>
+</html>
